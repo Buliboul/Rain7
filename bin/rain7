@@ -1,0 +1,35 @@
+#!/bin/bash
+
+set -e
+
+SOURCE=${BASH_SOURCE[0]}
+while [ -L "$SOURCE" ]; do
+  DIR=$(cd -- "$(dirname -- "$SOURCE")" && pwd)
+  SOURCE=$(readlink "$SOURCE")
+  case "$SOURCE" in
+    /*) ;;
+    *) SOURCE=$DIR/$SOURCE ;;
+  esac
+done
+
+PROJECT_DIR=$(cd -- "$(dirname -- "$SOURCE")/.." && pwd)
+if [ -x "$PROJECT_DIR/.venv/bin/python" ]; then
+  PYTHON="$PROJECT_DIR/.venv/bin/python"
+elif [ -x "$PROJECT_DIR/venv/bin/python" ]; then
+  PYTHON="$PROJECT_DIR/venv/bin/python"
+else
+  PYTHON=$(command -v python3 || true)
+fi
+
+if [ -z "$PYTHON" ] || [ ! -x "$PYTHON" ]; then
+  echo "Rain7: Python 3 is required." >&2
+  exit 1
+fi
+
+if ! "$PYTHON" -c 'import requests, colorama, textual' >/dev/null 2>&1; then
+  echo "Rain7: dependencies are missing. From the project directory run:" >&2
+  echo "  python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt" >&2
+  exit 1
+fi
+
+exec "$PYTHON" "$PROJECT_DIR/rain7.py" "$@"

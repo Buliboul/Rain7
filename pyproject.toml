@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rain7"
+version = "0.1.0"
+description = "A minimalist terminal rainfall report"
+requires-python = ">=3.10"
+dependencies = [
+  "colorama>=0.4.6",
+  "requests>=2.32.4",
+  "textual>=0.58",
+]
+
+[project.scripts]
+rain7 = "rain7:main"
+
+[tool.setuptools]
+py-modules = ["rain7", "rain7_tui", "config"]
+
+[tool.setuptools.packages.find]
+include = ["core*", "membrane*"]
